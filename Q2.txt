@@ -1,0 +1,73 @@
+CREATE TABLE Company (
+   id INT PRIMARY KEY,
+   name VARCHAR(255) NOT NULL
+);
+
+
+CREATE TABLE Supplier (
+   id INT PRIMARY KEY,
+   name VARCHAR(255) NOT NULL,
+   contact_email VARCHAR(255)
+);
+
+
+
+
+CREATE TABLE Warehouse (
+   id INT PRIMARY KEY,
+   company_id INT NOT NULL,
+   name VARCHAR(255) NOT NULL,
+   FOREIGN KEY (company_id) REFERENCES Company(id)
+);
+
+
+CREATE TABLE Product (
+   id INT PRIMARY KEY,
+   company_id INT NOT NULL,
+   sku VARCHAR(100) UNIQUE NOT NULL,
+   name VARCHAR(255) NOT NULL,
+   type VARCHAR(50),
+   is_bundle BOOLEAN DEFAULT FALSE,
+   FOREIGN KEY (company_id) REFERENCES Company(id)
+);
+
+
+-- Links products to their suppliers
+CREATE TABLE ProductSupplier (
+   product_id INT NOT NULL,
+   supplier_id INT NOT NULL,
+   PRIMARY KEY (product_id, supplier_id),
+   FOREIGN KEY (product_id) REFERENCES Product(id),
+   FOREIGN KEY (supplier_id) REFERENCES Supplier(id)
+);
+
+
+CREATE TABLE BundleItem (
+   bundle_id INT NOT NULL,
+   component_id INT NOT NULL,
+   quantity_required INT NOT NULL CHECK (quantity_required > 0),
+   PRIMARY KEY (bundle_id, component_id),
+   FOREIGN KEY (bundle_id) REFERENCES Product(id),
+   FOREIGN KEY (component_id) REFERENCES Product(id)
+);
+
+
+CREATE TABLE Inventory (
+   warehouse_id INT NOT NULL,
+   product_id INT NOT NULL,
+   current_stock INT NOT NULL DEFAULT 0,
+   PRIMARY KEY (warehouse_id, product_id),
+   FOREIGN KEY (warehouse_id) REFERENCES Warehouse(id),
+   FOREIGN KEY (product_id) REFERENCES Product(id)
+);
+
+
+CREATE TABLE InventoryTransaction (
+   id INT PRIMARY KEY,
+   warehouse_id INT NOT NULL,
+   product_id INT NOT NULL,
+   quantity_changed INT NOT NULL, -- Use negative numbers for sales/removals
+   transaction_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+   FOREIGN KEY (warehouse_id) REFERENCES Warehouse(id),
+   FOREIGN KEY (product_id) REFERENCES Product(id)
+);
